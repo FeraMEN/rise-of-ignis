@@ -1,0 +1,1 @@
+# Servidor oficial do Rise of Ignis, lido pelo jogo: endereco:porta (vazio = fechado)
