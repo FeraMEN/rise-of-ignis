@@ -17,8 +17,8 @@ const DIARIO=[
 // Classes
 const lista=$(".lista"),nomeArq=n=>n.toLowerCase();
 function classe(i){const c=CLASSES[i];$$("button",lista).forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
-  const r=$(".retrato");r.src=`img/c_${nomeArq(c.nome)}.jpg`;r.alt=`${c.nome} em pose de combate`;
-  $(".ficha").innerHTML=`<span class="arma">${c.arma}</span><p>${FRASES[i]}</p><ul class="golpes">${c.golpes.map(g=>`<li><img src="icones/${g.id}.jpg" alt=""><div><h3>${g.nome}</h3><p>${g.texto}</p><small>Recarga de ${String(g.recarga).replace(".",",")} s</small></div></li>`).join("")}</ul>`}
+  const r=$(".retrato");r.src=`img/c_${nomeArq(c.nome)}.jpg?v=6`;r.alt=`${c.nome} em pose de combate`;
+  $(".ficha").innerHTML=`<span class="arma">${c.arma}</span><p>${FRASES[i]}</p><ul class="golpes">${c.golpes.map(g=>`<li><img src="icones/${g.id}.jpg?v=6" alt=""><div><h3>${g.nome}</h3><p>${g.texto}</p><small>Recarga de ${String(g.recarga).replace(".",",")} s</small></div></li>`).join("")}</ul>`}
 CLASSES.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.nome;b.onclick=()=>classe(i);lista.append(b)});classe(0);
 
 // Mapa
@@ -26,12 +26,12 @@ BICHOS.find(b=>b.id===18).golpes=["Sopro de Fogo","Chuva de Meteoros","Batida de
 REGIOES.unshift({zona:1,nome:"Cidade",nivel:"Lugar seguro",mapa:0,x:50,y:50});
 REGIOES.find(r=>r.zona===10).nivel="Lugar seguro";
 const pinos=$(".pinos");
-function mapa(m){$$(".troca button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.mapa===m));$(".mapa img").src=`img/mapa_${m}.jpg`;
+function mapa(m){$$(".troca button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.mapa===m));$(".mapa img").src=`img/mapa_${m}.jpg?v=6`;
   pinos.replaceChildren(...REGIOES.filter(r=>r.mapa===m).map(r=>{const b=document.createElement("button");b.textContent=r.nome;b.dataset.zona=r.zona;b.style.left=r.x+"%";b.style.top=r.y+"%";b.onclick=()=>regiao(r.zona);return b}));
   regiao(m?10:4)}
 function regiao(z){const r=REGIOES.find(r=>r.zona===z),[foto,texto]=TERRAS[z],quem=BICHOS.filter(b=>b.onde.includes(r.nome));
   $$("button",pinos).forEach(b=>b.setAttribute("aria-pressed",+b.dataset.zona===z));
-  $(".regiao").innerHTML=`<img src="img/${foto}.jpg" alt="${r.nome} vista no jogo"><div><h3>${r.nome}</h3><span class="nivel">${r.nivel}</span><p>${texto}</p>${quem.length?`<ul class="moradores">${quem.map(b=>`<li><img src="icones/m${b.id}.jpg" alt="${b.nome}" title="${b.nome}"></li>`).join("")}</ul><p><a href="#bestiario/${encodeURIComponent(r.nome)}">Ver as criaturas daqui</a></p>`:""}</div>`}
+  $(".regiao").innerHTML=`<img src="img/${foto}.jpg?v=6" alt="${r.nome} vista no jogo"><div><h3>${r.nome}</h3><span class="nivel">${r.nivel}</span><p>${texto}</p>${quem.length?`<ul class="moradores">${quem.map(b=>`<li><img src="icones/m${b.id}.jpg?v=6" alt="${b.nome}" title="${b.nome}"></li>`).join("")}</ul><p><a href="#bestiario/${encodeURIComponent(r.nome)}">Ver as criaturas daqui</a></p>`:""}</div>`}
 $$(".troca button").forEach(b=>b.onclick=()=>mapa(+b.dataset.mapa));mapa(0);
 
 // Bestiário
@@ -40,7 +40,7 @@ const lugar=$("#lugar"),posto=$("#posto"),busca=$("#busca"),limpo=t=>t.normalize
 function bestiario(){const t=limpo(busca.value.trim()),v=BICHOS.filter(b=>(!lugar.value||b.onde.includes(lugar.value))&&(!posto.value||(b.posto||"comum")===posto.value)&&(!t||limpo(b.nome+" "+b.golpes.join(" ")).includes(t)));
   $("#conta").textContent=v.length===1?"1 criatura":v.length?`${v.length} criaturas`:"Nenhuma criatura com esse filtro.";
   $(".bichos").innerHTML=v.map(b=>{const n=b.nivel<999?(b.ate>b.nivel?`Nível ${b.nivel} a ${b.ate}`:`Nível ${b.nivel}`):"";
-    return `<li><img src="icones/m${b.id}.jpg" alt="" loading="lazy" width="200" height="200"><div><h2>${b.nome}</h2>${n||b.posto?`<p class="n">${[b.posto,n].filter(Boolean).join(", ")}</p>`:""}<p>${b.onde.join(", ")}</p>${b.golpes.length?`<p><b>Golpes:</b> ${b.golpes.join(", ")}</p>`:""}</div></li>`}).join("")}
+    return `<li><img src="icones/m${b.id}.jpg?v=6" alt="" loading="lazy" width="200" height="200"><div><h2>${b.nome}</h2>${n||b.posto?`<p class="n">${[b.posto,n].filter(Boolean).join(", ")}</p>`:""}<p>${b.onde.join(", ")}</p>${b.golpes.length?`<p><b>Golpes:</b> ${b.golpes.join(", ")}</p>`:""}</div></li>`}).join("")}
 [lugar,posto].forEach(e=>e.onchange=bestiario);busca.oninput=bestiario;bestiario();
 
 // Guia e novidades
@@ -48,7 +48,7 @@ $(".teclas").innerHTML=TECLAS.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join(""
 $("#aviso-download").textContent=LINK_DOWNLOAD?"Baixe o jogo no botão lá em cima (Windows, 1,8 GB) e siga os passos.":"O download ainda não está aberto para todos. Se alguém já passou o jogo para você, é só seguir os passos.";
 if(LINK_DOWNLOAD){const b=$(".baixar");b.href=LINK_DOWNLOAD;b.textContent="Baixar o jogo"}
 const dia=new Intl.DateTimeFormat("pt-BR",{day:"numeric",month:"long",timeZone:"UTC"});
-$(".diario").innerHTML=DIARIO.map(([d,t,f,l])=>`<article><time datetime="${d}">${dia.format(new Date(d))}</time><div><h2>${t}</h2><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div><img src="img/${f}.jpg" alt="" loading="lazy"></article>`).join("");
+$(".diario").innerHTML=DIARIO.map(([d,t,f,l])=>`<article><time datetime="${d}">${dia.format(new Date(d))}</time><div><h2>${t}</h2><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div><img src="img/${f}.jpg?v=6" alt="" loading="lazy"></article>`).join("");
 
 // Caminhos: #classes e #mundo ficam na página inicial; os outros são telas próprias.
 const menu=$("#menu"),abre=$(".abre-menu");
