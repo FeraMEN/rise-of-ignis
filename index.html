@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rise of Ignis</title>
+<meta name="description" content="MMORPG de fantasia para jogar com os amigos: dois continentes, seis classes, masmorras e um dragão que está acordando.">
+<meta property="og:title" content="Rise of Ignis"><meta property="og:description" content="Um MMORPG de fantasia para jogar com os amigos. O dragão está acordando."><meta property="og:type" content="website"><meta property="og:image" content="https://feramen.github.io/rise-of-ignis/img/ignis.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icones/m18.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;600;700&family=Vollkorn:wght@800;900&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#classes">Ir para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="#inicio">Rise of Ignis</a>
+  <button class="abre-menu" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Principal">
+    <a href="#classes">Classes</a><a href="#mundo">Mundo</a><a href="#bestiario">Bestiário</a><a href="#guia">Guia</a><a href="#novidades">Novidades</a>
+  </nav>
+  <a class="botao baixar" href="#guia">Como jogar</a>
+</header>
+
+<main>
+<div class="tela" id="inicio">
+  <section class="capa">
+    <video src="capa.mp4" poster="img/ignis.jpg" muted loop playsinline autoplay aria-hidden="true"></video>
+    <div class="chamada">
+      <h1>O dragão está acordando</h1>
+      <p>Um MMORPG de fantasia para jogar com os amigos: dois continentes, seis classes e um selo de mil anos que começou a rachar.</p>
+      <div class="botoes"><button class="botao" id="ver-abertura">Assistir à abertura</button><a class="botao claro" href="#classes">Escolher minha classe</a></div>
+    </div>
+    <button class="pausa" aria-pressed="false">Pausar fundo</button>
+  </section>
+
+  <section class="classes" id="classes">
+    <h2>Quem é você na batalha?</h2>
+    <div class="escolha">
+      <div class="lista" role="group" aria-label="Classes"></div>
+      <img class="retrato" alt="" width="840" height="1120">
+      <div class="ficha" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="mundo" id="mundo">
+    <div class="cabeca"><h2>Dois continentes para explorar</h2><p>Escolha uma região para ver o nível indicado e quem vive nela.</p></div>
+    <div class="troca" role="group" aria-label="Continente"><button data-mapa="0">Continente de Ignis</button><button data-mapa="1">Continente dos Exilados</button></div>
+    <div class="atlas">
+      <div class="mapa"><img alt="Mapa do continente" width="1600" height="916"><div class="pinos"></div></div>
+      <article class="regiao" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section class="desafios" aria-labelledby="t-desafios">
+    <h2 id="t-desafios">Onde a coragem é testada</h2>
+    <div class="quadros">
+      <figure class="grande"><img src="img/yeti.jpg" alt="Rei Yeti rugindo entre blocos de gelo" loading="lazy"><figcaption><h3>Cinco masmorras</h3><p>Cada uma guarda um enigma, armadilhas e um chefe com golpes só dele. Uma chave por dia em cada portal, sozinho ou em grupo de até cinco.</p></figcaption></figure>
+      <figure><img src="img/torre.jpg" alt="Arena redonda da Torre Infinita" loading="lazy"><figcaption><h3>Torre Infinita</h3><p>Doze monstros por andar, um chefe a cada dez, e nenhum último andar.</p></figcaption></figure>
+      <figure><img src="img/labirinto.jpg" alt="Senhor do Labirinto na sala redonda" loading="lazy"><figcaption><h3>Labirinto</h3><p>Seis andares de corredores onde caem as Runas. No fundo, um minotauro com 50 milhões de vida.</p></figcaption></figure>
+      <figure><img src="img/praca.jpg" alt="Andar da Praça Mágica" loading="lazy"><figcaption><h3>Praça Mágica</h3><p>Abre a cada três horas. Todos contra todos, menos o seu grupo.</p></figcaption></figure>
+      <figure><img src="img/quimera.jpg" alt="Quimera Celestial de asas abertas" loading="lazy"><figcaption><h3>Chefes com truque</h3><p>A Quimera levanta voo, o Yeti congela a sala, o Bispo apaga a luz. Aprenda o golpe ou caia.</p></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="convite">
+    <div><h2>Chame os amigos</h2><p>Um de vocês cria o servidor, os outros entram pelo IP. O guia mostra o caminho inteiro, da primeira conta ao primeiro Reset.</p><a class="botao" href="#guia">Abrir o guia</a></div>
+  </section>
+</div>
+
+<section class="tela papel" id="bestiario" hidden>
+  <h1>Bestiário</h1>
+  <p class="intro">Todas as criaturas do jogo, com o nível, o lugar e os golpes que avisam no chão antes de bater.</p>
+  <form class="filtros" onsubmit="return false">
+    <label>Procurar<input type="search" id="busca" placeholder="Nome ou golpe" autocomplete="off"></label>
+    <label>Lugar<select id="lugar"><option value="">Todos</option></select></label>
+    <label>Tipo<select id="posto"><option value="">Todos</option><option value="comum">Comuns</option><option>Elite</option><option>Chefe</option><option>World Boss</option></select></label>
+    <p id="conta" role="status"></p>
+  </form>
+  <ul class="bichos"></ul>
+</section>
+
+<section class="tela papel" id="guia" hidden>
+  <h1>Guia do aventureiro</h1>
+  <p class="intro" id="aviso-download"></p>
+  <div class="guia">
+    <article>
+      <h2>Entrar no jogo</h2>
+      <ol>
+        <li><b>Abra o RiseOfIgnis.exe.</b> É um arquivo só, para Windows, sem instalação. Todos precisam da mesma versão. Se o Windows avisar que protegeu o computador, clique em “Mais informações” e “Executar assim mesmo”: o jogo ainda não tem assinatura digital.</li>
+        <li><b>Crie uma conta.</b> Escolha um nome e uma senha e clique em “Criar nova conta”. Cabem 10 personagens em cada conta.</li>
+        <li><b>Decida quem é o Host.</b> Ele clica em “Criar Servidor”, entra no jogo, aperta Esc e copia o IP para os amigos.</li>
+        <li><b>Os outros digitam esse IP</b> no campo “Servidor” e clicam em “Entrar”.</li>
+      </ol>
+      <h3>Cada um na sua casa</h3>
+      <p>Usem o Radmin VPN ou o ZeroTier, que são grátis. O Host cria uma rede, todos entram nela, e o menu Esc passa a mostrar o IP “Pela internet”. Não precisa mexer no roteador.</p>
+      <h3>Onde ficam os personagens</h3>
+      <p>No PC do Host. Para continuar de onde pararam, o Host precisa ser sempre o mesmo. Se ele fecha o jogo, o servidor fecha para todos.</p>
+    </article>
+    <article>
+      <h2>Teclas</h2>
+      <dl class="teclas"></dl>
+    </article>
+    <article>
+      <h2>Suas primeiras horas</h2>
+      <ol>
+        <li><b>Siga o “!” dourado na praça.</b> As primeiras missões ensinam tudo e já vestem o seu herói.</li>
+        <li><b>Cace na Campina.</b> O nível está no nome do monstro. Até cinco níveis acima do seu, a luta é justa.</li>
+        <li><b>Saia do círculo.</b> Os golpes fortes marcam o chão antes. Quem anda não apanha.</li>
+        <li><b>Acenda os cristais.</b> Clicou no cristal na entrada de uma região, o mapa leva você até ela de graça.</li>
+        <li><b>Passe no Ferreiro.</b> Ele refina até +9, encanta com cinco elementos e desmancha o que sobra.</li>
+      </ol>
+    </article>
+    <article>
+      <h2>O que é o Reset</h2>
+      <p>No nível 100, clique no Obelisco da Cidade. Você volta ao nível 1 com 100 pontos de atributo a mais por Reset, um Ponto de Talento e 5% de Ataque e Defesa para sempre. A aura do herói muda no 1º, no 3º, no 6º e no 10º.</p>
+      <h2>Lutar contra jogadores</h2>
+      <p>Na Cidade e nas masmorras ninguém fere ninguém. No mundo aberto, só quem liga o Modo PvP ataca, e iniciantes ficam protegidos. Na Praça Mágica e na arena do Ignis vale tudo. Para medir força sem perder nada, desafie um amigo para um duelo.</p>
+    </article>
+  </div>
+</section>
+
+<section class="tela papel" id="novidades" hidden>
+  <h1>Novidades</h1>
+  <p class="intro">O que mudou no jogo, do mais novo para o mais antigo.</p>
+  <div class="diario"></div>
+</section>
+</main>
+
+<footer><a class="marca" href="#inicio">Rise of Ignis</a><p>Jogo para Windows em desenvolvimento. Todas as imagens foram tiradas dentro do jogo.</p></footer>
+
+<dialog id="abertura" aria-label="Abertura do jogo"><button class="botao fechar">Fechar</button><video src="intro.mp4" controls playsinline preload="none" poster="img/selo.jpg"></video></dialog>
+<script src="dados.js"></script><script src="site.js"></script>
+</body>
+</html>

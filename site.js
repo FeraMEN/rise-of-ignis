@@ -1,0 +1,69 @@
+"use strict";
+// Quando o jogo tiver um lugar para baixar, ponha o endereço aqui: os botões mudam sozinhos.
+const LINK_DOWNLOAD="";
+
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
+const FRASES=["A muralha do grupo. Segura a linha de frente e atordoa com golpes pesados.","Quanto mais perto da morte, mais perigoso. Gira o espadão no meio de todo mundo.","Derruba de longe e nunca fica parado. Quando chegam perto, já rolou para outro lugar.","Fogo, gelo e sombra. Demora a conjurar, mas limpa a tela inteira.","Alcance de sobra sem largar o aço. Perfura armaduras e faz a lança cair do céu.","Uma adaga em cada mão. Some na fumaça e aparece nas costas de alguém."];
+const TERRAS={1:["cidade_alto","Muralha, mercado e o Obelisco no centro. Aqui ninguém luta: é onde se forja, compra, guarda e conversa."],2:["campina","Grama alta e slimes que ainda carregam os ossos do último curioso. O começo de todo herói."],3:["ruinas","Pilares partidos e veios roxos no chão. Os golems esperam sentados."],4:["abismo","Lava, cristais e a casa de Ignis. Dois colossos guardam a arena, e enquanto vivem o dragão quase não se fere."],5:["pantano","Névoa rasteira, bruxos e ogros de porrete. No fundo, o Brutamonte."],6:["bosque","Mata fechada onde alguns troncos têm raízes com fome."],7:["deserto","Dunas, redemoinhos e aves que atravessam você correndo."],8:["tundra","Neve que guarda pegadas, yetis e golems de gelo."],9:["pico","Mármore e anéis de luz acima das nuvens. O último degrau antes do Reset."],10:["porto","A vila segura do outro lado do mar. O navio da Capitã Isolda atraca aqui, de graça."],11:["costa","Cascos partidos na areia e uma tripulação que se recusa a morrer."],12:["selva","Templos engolidos pelo mato, onças e o trono do Rei Símio."],13:["cavernas","Cristais do tamanho de casas e aranhas da mesma pedra."],14:["mortos","Lobisomens, vampiros e um cavaleiro que não descansou."]};
+const TECLAS=[["W A S D ou clique","Andar"],["Clique ou Tab","Marcar o inimigo"],["Espaço","Atacar"],["1 a 4","Habilidades"],["Q","Beber a Poção de Vida"],["E","Pegar item e falar com alguém"],["X","Montar no cavalo e descer"],["T","Voltar para a Cidade"],["I","Personagem e inventário"],["K","Habilidades e talentos"],["M","Mapa e viagem"],["L","Missões"],["N","Runas"],["U","Codex"],["Z","Modo Sentinela, que caça por você"],["R","Ranking"],["Enter","Chat"],["Esc","Menu"]];
+const DIARIO=[
+["2026-12-27","A Torre Infinita e um novo continente","torre",["Torre Infinita, sozinho ou em grupo de quatro, com 12 monstros que só existem nela.","Continente dos Exilados: Porto, Costa dos Naufrágios, Selva Ancestral, Cavernas de Cristal e Terra dos Mortos.","Viagem de navio de graça, saindo do sul da Cidade.","Runas agora podem ser aprimoradas até +10."]],
+["2026-12-26","Dragões dourados no céu","labirinto",["Evento Dourado: monstros de ouro no Labirinto por 30 minutos.","Boxes Douradas, com itens que trazem bônus extras.","Goblins do tesouro, que fogem com o saco nas costas dentro das masmorras.","Mais dois andares no Labirinto, para quem está começando.","Os grupos de monstros crescem quando há mais gente caçando junto."]],
+["2026-12-25","A história começa","conversa",["Abertura filmada dentro do jogo.","19 missões principais, 25 pedidos dos cidadãos e 27 pessoas para conhecer.","Três cavalos à venda no Estábulo.","Animações de luta novas para as seis classes."]],
+["2026-12-24","O mundo respira","cidade_alto",["Dia e noite, chuva, neve e tempestade de areia, com o clima próprio de cada região.","Poças que refletem o céu e pegadas na neve.","Cada chefe ganhou elemento e golpes só dele."]],
+["2026-12-22","Labirinto, Praça e Runas","praca",["Labirinto com elites nos cantos e um World Boss no último andar.","Praça Mágica a cada três horas, com PvP livre.","40 Runas para encaixar em um disco com dois baralhos."]]];
+
+// Classes
+const lista=$(".lista"),nomeArq=n=>n.toLowerCase();
+function classe(i){const c=CLASSES[i];$$("button",lista).forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
+  const r=$(".retrato");r.src=`img/c_${nomeArq(c.nome)}.jpg`;r.alt=`${c.nome} em pose de combate`;
+  $(".ficha").innerHTML=`<span class="arma">${c.arma}</span><p>${FRASES[i]}</p><ul class="golpes">${c.golpes.map(g=>`<li><img src="icones/${g.id}.jpg" alt=""><div><h3>${g.nome}</h3><p>${g.texto}</p><small>Recarga de ${String(g.recarga).replace(".",",")} s</small></div></li>`).join("")}</ul>`}
+CLASSES.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.nome;b.onclick=()=>classe(i);lista.append(b)});classe(0);
+
+// Mapa
+BICHOS.find(b=>b.id===18).golpes=["Sopro de Fogo","Chuva de Meteoros","Batida de Asas"];
+REGIOES.unshift({zona:1,nome:"Cidade",nivel:"Lugar seguro",mapa:0,x:50,y:50});
+REGIOES.find(r=>r.zona===10).nivel="Lugar seguro";
+const pinos=$(".pinos");
+function mapa(m){$$(".troca button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.mapa===m));$(".mapa img").src=`img/mapa_${m}.jpg`;
+  pinos.replaceChildren(...REGIOES.filter(r=>r.mapa===m).map(r=>{const b=document.createElement("button");b.textContent=r.nome;b.dataset.zona=r.zona;b.style.left=r.x+"%";b.style.top=r.y+"%";b.onclick=()=>regiao(r.zona);return b}));
+  regiao(m?10:4)}
+function regiao(z){const r=REGIOES.find(r=>r.zona===z),[foto,texto]=TERRAS[z],quem=BICHOS.filter(b=>b.onde.includes(r.nome));
+  $$("button",pinos).forEach(b=>b.setAttribute("aria-pressed",+b.dataset.zona===z));
+  $(".regiao").innerHTML=`<img src="img/${foto}.jpg" alt="${r.nome} vista no jogo"><div><h3>${r.nome}</h3><span class="nivel">${r.nivel}</span><p>${texto}</p>${quem.length?`<ul class="moradores">${quem.map(b=>`<li><img src="icones/m${b.id}.jpg" alt="${b.nome}" title="${b.nome}"></li>`).join("")}</ul><p><a href="#bestiario/${encodeURIComponent(r.nome)}">Ver as criaturas daqui</a></p>`:""}</div>`}
+$$(".troca button").forEach(b=>b.onclick=()=>mapa(+b.dataset.mapa));mapa(0);
+
+// Bestiário
+const lugar=$("#lugar"),posto=$("#posto"),busca=$("#busca"),limpo=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+[...new Set(BICHOS.flatMap(b=>b.onde))].forEach(l=>lugar.add(new Option(l,l)));
+function bestiario(){const t=limpo(busca.value.trim()),v=BICHOS.filter(b=>(!lugar.value||b.onde.includes(lugar.value))&&(!posto.value||(b.posto||"comum")===posto.value)&&(!t||limpo(b.nome+" "+b.golpes.join(" ")).includes(t)));
+  $("#conta").textContent=v.length===1?"1 criatura":v.length?`${v.length} criaturas`:"Nenhuma criatura com esse filtro.";
+  $(".bichos").innerHTML=v.map(b=>{const n=b.nivel<999?(b.ate>b.nivel?`Nível ${b.nivel} a ${b.ate}`:`Nível ${b.nivel}`):"";
+    return `<li><img src="icones/m${b.id}.jpg" alt="" loading="lazy" width="200" height="200"><div><h2>${b.nome}</h2>${n||b.posto?`<p class="n">${[b.posto,n].filter(Boolean).join(", ")}</p>`:""}<p>${b.onde.join(", ")}</p>${b.golpes.length?`<p><b>Golpes:</b> ${b.golpes.join(", ")}</p>`:""}</div></li>`}).join("")}
+[lugar,posto].forEach(e=>e.onchange=bestiario);busca.oninput=bestiario;bestiario();
+
+// Guia e novidades
+$(".teclas").innerHTML=TECLAS.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("");
+$("#aviso-download").textContent=LINK_DOWNLOAD?"Baixe o jogo no botão lá em cima (Windows, 1,8 GB) e siga os passos.":"O download ainda não está aberto para todos. Se alguém já passou o jogo para você, é só seguir os passos.";
+if(LINK_DOWNLOAD){const b=$(".baixar");b.href=LINK_DOWNLOAD;b.textContent="Baixar o jogo"}
+const dia=new Intl.DateTimeFormat("pt-BR",{day:"numeric",month:"long",timeZone:"UTC"});
+$(".diario").innerHTML=DIARIO.map(([d,t,f,l])=>`<article><time datetime="${d}">${dia.format(new Date(d))}</time><div><h2>${t}</h2><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div><img src="img/${f}.jpg" alt="" loading="lazy"></article>`).join("");
+
+// Caminhos: #classes e #mundo ficam na página inicial; os outros são telas próprias.
+const menu=$("#menu"),abre=$(".abre-menu");
+function fechaMenu(){menu.classList.remove("aberto");abre.setAttribute("aria-expanded",false)}
+abre.onclick=()=>abre.setAttribute("aria-expanded",menu.classList.toggle("aberto"));
+function rota(){const [nome,extra]=decodeURIComponent(location.hash.slice(1)||"inicio").split("/"),alvo=document.getElementById(nome)||$("#inicio"),tela=alvo.closest(".tela")||$("#inicio");
+  $$(".tela").forEach(t=>t.hidden=t!==tela);fechaMenu();
+  $$("a",menu).forEach(a=>a.hash==="#"+nome?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(nome==="bestiario"){lugar.value=extra||"";bestiario()}
+  if(alvo===tela)scrollTo({top:0,behavior:"instant"});else alvo.scrollIntoView()}
+addEventListener("hashchange",rota);if(location.hash)rota();
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();rota()}});
+
+// Vídeos
+const fundo=$(".capa video"),pausa=$(".pausa"),caixa=$("#abertura"),filme=$("video",caixa);
+const parar=p=>{p?fundo.pause():fundo.play().catch(()=>{});pausa.setAttribute("aria-pressed",p);pausa.textContent=p?"Mover fundo":"Pausar fundo"};
+pausa.onclick=()=>parar(!fundo.paused);if(matchMedia("(prefers-reduced-motion:reduce)").matches)parar(true);
+$("#ver-abertura").onclick=()=>{caixa.showModal();filme.play().catch(()=>{})};
+$(".fechar").onclick=()=>caixa.close();caixa.onclose=()=>filme.pause();caixa.onclick=e=>{if(e.target===caixa)caixa.close()};
