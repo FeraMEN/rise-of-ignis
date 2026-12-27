@@ -1,0 +1,37 @@
+# Instala o servidor do zero numa máquina Linux ARM (a mesma arquitetura da Oracle) e entra nele com um jogador de teste.
+name: Testar servidor
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  servidor:
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [ubuntu-24.04-arm, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar
+        run: time sudo bash servidor/instalar.sh
+      - name: Serviço ligado
+        run: |
+          for i in $(seq 40); do ignis log 400 | grep -q "Servidor ligado" && break; sleep 2; done
+          ignis status; ignis log 80
+          ignis log 400 | grep -q "Servidor ligado na porta 7777"
+          ss -lun | grep 7777
+      - name: Jogador de teste entra
+        run: |
+          cd /opt/ignis
+          ./RiseOfIgnis --headless -- --servidor --porta=7801 --saves=user://saves_ci --sair=60 > /tmp/s.txt 2>&1 &
+          sleep 25
+          ./RiseOfIgnis --headless -- --cliente --porta=7801 --nome=Viajante --sair=15 > /tmp/c.txt 2>&1 || true
+          grep -E "SERVIDOR|SCRIPT ERROR" /tmp/s.txt | head -20; tail -5 /tmp/c.txt
+          grep -q "Viajante entrou" /tmp/s.txt
+      - name: Memória, processador, cópia e religar
+        run: |
+          ps -C RiseOfIgnis -o rss,pcpu,etime,args --no-headers | head -3; nproc; free -m | head -2; df -h / | tail -1
+          ignis copia; ignis atualizar
+          sudo pkill -9 -x RiseOfIgnis; sleep 15; systemctl is-active ignis
+          ignis log 600 | grep -E "SCRIPT ERROR|^ERROR" | sort | uniq -c | head || true
