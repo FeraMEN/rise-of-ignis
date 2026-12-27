@@ -1,6 +1,6 @@
 "use strict";
 // Quando o jogo tiver um lugar para baixar, ponha o endereço aqui: os botões mudam sozinhos.
-const LINK_DOWNLOAD="";
+const LINK_DOWNLOAD="https://github.com/FeraMEN/rise-of-ignis/releases/latest/download/RiseOfIgnis.exe";
 
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
 const FRASES=["A muralha do grupo. Segura a linha de frente e atordoa com golpes pesados.","Quanto mais perto da morte, mais perigoso. Gira o espadão no meio de todo mundo.","Derruba de longe e nunca fica parado. Quando chegam perto, já rolou para outro lugar.","Fogo, gelo e sombra. Demora a conjurar, mas limpa a tela inteira.","Alcance de sobra sem largar o aço. Perfura armaduras e faz a lança cair do céu.","Uma adaga em cada mão. Some na fumaça e aparece nas costas de alguém."];
