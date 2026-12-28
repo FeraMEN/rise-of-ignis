@@ -9,7 +9,7 @@
 <link rel="icon" href="icones/m18.jpg?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;600;700&family=Vollkorn:wght@800;900&display=swap">
-<link rel="stylesheet" href="estilo.css?v=8">
+<link rel="stylesheet" href="estilo.css?v=9"><link rel="stylesheet" href="arena.css?v=4">
 </head>
 <body>
 <a class="pular" href="#classes">Ir para o conteúdo</a>
@@ -17,9 +17,9 @@
   <a class="marca" href="#inicio">Rise of Ignis</a>
   <button class="abre-menu" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav id="menu" aria-label="Principal">
-    <a href="#classes">Classes</a><a href="#mundo">Mundo</a><a href="#bestiario">Bestiário</a><a href="#guia">Guia</a><a href="#novidades">Novidades</a>
+    <a href="#classes">Classes</a><a href="#mundo">Mundo</a><a href="#bestiario">Bestiário</a><a href="#guia">Guia</a><a href="#abates">Killboard</a><a href="#ranking">Ranking</a><a href="#novidades">Novidades</a><a href="#conta">Minha conta</a>
   </nav>
-  <a class="botao baixar" href="#guia">Como jogar</a>
+  <div class="direita"><a class="sinal" href="#agora"><b></b><span>Ao vivo</span></a><a class="botao baixar" href="#guia">Como jogar</a></div>
 </header>
 
 <main>
@@ -75,7 +75,7 @@
     <label>Procurar<input type="search" id="busca" placeholder="Nome ou golpe" autocomplete="off"></label>
     <label>Lugar<select id="lugar"><option value="">Todos</option></select></label>
     <label>Tipo<select id="posto"><option value="">Todos</option><option value="comum">Comuns</option><option>Elite</option><option>Chefe</option><option>World Boss</option></select></label>
-    <p id="conta" role="status"></p>
+    <p id="quantas" role="status"></p>
   </form>
   <ul class="bichos"></ul>
 </section>
@@ -106,7 +106,7 @@
       <ol>
         <li><b>Siga o “!” dourado na praça.</b> As primeiras missões ensinam tudo e já vestem o seu herói.</li>
         <li><b>Cace na Campina.</b> O nível está no nome do monstro. Até cinco níveis acima do seu, a luta é justa.</li>
-        <li><b>Saia do círculo.</b> Os golpes fortes marcam o chão antes. Quem anda não apanha.</li>
+        <li><b>Saia do círculo.</b> Os golpes fortes marcam o chão antes. Não deu tempo de andar? Shift esquiva na hora.</li>
         <li><b>Acenda os cristais.</b> Clicou no cristal na entrada de uma região, o mapa leva você até ela de graça.</li>
         <li><b>Passe no Ferreiro.</b> Ele refina até +9, encanta com cinco elementos e desmancha o que sobra.</li>
       </ol>
@@ -125,11 +125,28 @@
   <p class="intro">O que mudou no jogo, do mais novo para o mais antigo.</p>
   <div class="diario"></div>
 </section>
+<section class="tela arena" id="agora" hidden><h1>Ao vivo</h1><div class="corpo"></div></section>
+
+<section class="tela arena" id="abates" hidden>
+  <h1>Killboard</h1>
+  <p class="intro">Quem derrubou quem, onde e com qual golpe. Abra uma luta para ver tudo o que cada um fez.</p>
+  <form class="crivo" onsubmit="return false"></form>
+  <ul class="quedas"></ul><div class="paginas"></div>
+</section>
+
+<section class="tela arena" id="abate" hidden><a class="volta" href="#abates">Voltar ao Killboard</a><div class="corpo"></div></section>
+
+<section class="tela arena" id="ranking" hidden>
+  <h1>Ranking</h1><div class="abas" role="group" aria-label="Tipo de ranking"></div>
+  <form class="crivo" style="margin-top:0"><label class="liga" hidden><input type="checkbox" name="bots" checked>Mostrar bots</label></form><div class="corpo"></div>
+</section>
+
+<section class="tela arena" id="conta" hidden><div class="corpo"></div></section>
 </main>
 
 <footer><a class="marca" href="#inicio">Rise of Ignis</a><p>Jogo para Windows em desenvolvimento. Todas as imagens foram tiradas dentro do jogo.</p></footer>
 
 <dialog id="abertura" aria-label="Abertura do jogo"><button class="botao fechar">Fechar</button><video src="intro.mp4?v=7" controls playsinline preload="none" poster="img/selo.jpg?v=7"></video></dialog>
-<script src="dados.js?v=7"></script><script src="site.js?v=7"></script>
+<script src="dados.js?v=8"></script><script src="site.js?v=8"></script><script src="arena.js?v=4"></script>
 </body>
 </html>

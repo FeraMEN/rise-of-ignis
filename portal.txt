@@ -1,0 +1,2 @@
+# Endereço (https) de onde o site lê o killboard, o ranking, o ao vivo e a conta. Vazio = "servidor fechado".
+https://pc-johnny.tailb7827b.ts.net
