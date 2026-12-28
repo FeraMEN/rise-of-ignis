@@ -119,7 +119,7 @@ function heroi(){const {ficha:p,lutas}=eu.personagens[qual],c=NOMES[p.classe],D=
   <section><h3>Caminho até aqui</h3><ul class="linhas"><li><span>História</span><span>${esc(p.missao)} (${p.missao_n[0]} de ${p.missao_n[1]})</span></li><li><span>Torre Infinita</span><span>${p.torre?`andar ${p.torre}`:"não subiu"}</span></li>${D.map((n,i)=>`<li><span>${n}</span><span>${p.estagios[i]?`Estágio ${p.estagios[i]} vencido`:"fechada"}</span></li>`).join("")}<li><span>Codex</span><span>${p.codex[0]} de ${p.codex[1]}</span></li><li><span>Derrotou Ignis</span><span>${p.ignis?"sim":"ainda não"}</span></li><li><span>Montarias</span><span>${esc(p.montarias.join(", "))||"nenhuma"}</span></li><li><span>Mochila</span><span>${p.mochila[0]} de ${p.mochila[1]}</span></li>${p.punicao?`<li><b>Punição por PK</b><span>${p.punicao} monstros</span></li>`:""}</ul></section></div>`}
   <section class="bloco"><h2>Últimas lutas</h2>${lutas.length?`<ul class="quedas">${lutas.map(a=>linha(a)).join("")}</ul>`:'<p class="sub">Nenhuma luta contra jogadores guardada.</p>'}</section>`}
 // --- Só a conta admin: ver a tela de quem está jogando. Só olhar; quem confere a conta é o Portal, a cada pedido ---
-let visto="",turno=0,endFoto="",vista="jogando";
+let querer="",visto="",turno=0,endFoto="",vista="jogando";
 const lugar=x=>x.de==="aqui"?"neste PC":x.de==="127.0.0.1"?"neste PC (ou pelo túnel, sem identificação)":x.ip?`<b class="ip">${esc(x.de)}</b>`:`código <b class="ip">${esc(x.de)}</b> <span class="sub">(o IP aparece quando essa pessoa abrir o site)</span>`;
 const donos=l=>l.map(c=>`<b>${esc(c.conta)}</b>${c.personagens.length?` (${c.personagens.map(nome).join(", ")})`:""}`).join("; ");
 const alerta=a=>`<li><b>${a.vezes===1?"1 tentativa":`${a.vezes} tentativas`}</b> pelo ${a.site?"site":"jogo"}, ${data(a.ate)}<br>De ${lugar(a)}<br>${a.contas.length?`Do mesmo endereço já entraram: ${donos(a.contas)}`:"Nenhuma conta entrou desse endereço até agora."}</li>`;
@@ -134,20 +134,33 @@ function camarote(chave){const t=$("#conta .corpo"),cab={headers:{Authorization:
   t.innerHTML=`<div class="topo-conta"><h1>Admin</h1><button class="trocar">Sair da conta</button></div><section class="alarme" role="alert" hidden></section>
   <div class="abas"><button data-vista="jogando">Ver jogando</button><button data-vista="acessos">Acessos e IPs</button></div><div class="acessos" hidden></div>
   <div class="jogando"><p class="intro">Clique em um jogador ou bot para ver a tela dele agora. Os bots estão em ordem de pontos desde que o servidor ligou.</p>
-  <div class="camarote"><section><label>Procurar<input type="search" maxlength="16"></label><ul class="plateia"></ul></section><section class="tv"><button class="lona" aria-label="Ver em tela cheia" hidden><img alt=""></button><p class="recado" role="status">Escolha alguém na lista.</p></section></div></div>`;
-  const lista=$(".plateia",t),busca=$("input",t),lona=$(".lona",t),aviso=$(".tv .recado",t);let gente=[];
+  <div class="camarote"><section><label>Procurar<input type="search" maxlength="16"></label><ul class="plateia"></ul></section><section class="tv"><button class="lona" aria-label="Ver em tela cheia" hidden><img alt=""><canvas width="1280" height="720" hidden></canvas></button><p class="recado" role="status">Escolha alguém na lista.</p><div class="vestindo"></div></section></div></div>`;
+  const tela2=$("canvas",t),lista=$(".plateia",t),busca=$("input",t),lona=$(".lona",t),aviso=$(".tv .recado",t);let gente=[];
   const fora=e=>{if(e.codigo!=="entrar")return false;turno++;guarda.por("");porta("A sua entrada venceu. Entre de novo.");return true};
   const desenhar=()=>{const q=busca.value.trim().toLowerCase(),v=gente.filter(p=>p.nome.toLowerCase().includes(q)).sort((a,b)=>a.bot-b.bot||b.pontos-a.pontos||a.nome.localeCompare(b.nome)),posto=gente.filter(p=>p.bot).sort((a,b)=>b.pontos-a.pontos);
-    const alto=lista.scrollTop;
+    const alto=lista.scrollTop,p=gente.find(p=>p.nome===visto),veste=$(".vestindo",t),novo=p&&p.equip?`<h3>O que está usando</h3><p class="sub">Poder de Combate ${num(p.poder)}</p>${equip(p.equip)}`:"";if(veste.dataset.x!==novo){veste.dataset.x=novo;veste.innerHTML=novo}
     lista.innerHTML=v.map(p=>`<li><button data-nome="${esc(p.nome)}" aria-pressed="${p.nome===visto}">${p.bot?`<em>${posto.indexOf(p)+1}º</em>`:""}${rosto(p.classe)}<span><b>${nome(p.nome)}</b>${p.bot?"":' <span class="selo">jogador</span>'}<small>${nivel(p.nivel,p.resets)}, ${esc(p.onde)}</small>${p.fazendo?`<small>${esc(p.fazendo)}</small>`:""}</span>${p.bot?`<strong>${num(Math.round(p.pontos))}<small>pontos</small></strong>`:""}</button></li>`).join("")||`<li class="sub">${gente.length?"Ninguém com esse nome.":"Ninguém no jogo agora."}</li>`;lista.scrollTop=alto};
-  const ler=async()=>{if(!vale())return;if(!document.hidden)try{const r=await pedir("/admin",cab);gente=r.gente;alarme(r.alertas||[],cab);if(!vale())return;const foco=lista.contains(document.activeElement)&&document.activeElement.dataset.nome;desenhar();if(foco)$$("button",lista).find(b=>b.dataset.nome===foco)?.focus({preventScroll:true})}catch(e){if(fora(e))return;if(!gente.length)lista.innerHTML=`<li class="sub">${RECADO.fechado}</li>`}setTimeout(ler,4000)};
+  const ler=async()=>{if(!vale())return;if(!document.hidden)try{const r=await pedir("/admin",cab);gente=r.gente;alarme(r.alertas||[],cab);if(!vale())return;const foco=lista.contains(document.activeElement)&&document.activeElement.dataset.nome;desenhar();if(querer){const b=$$("button",lista).find(b=>b.dataset.nome===querer);querer="";if(b)b.click()}if(foco)$$("button",lista).find(b=>b.dataset.nome===foco)?.focus({preventScroll:true})}catch(e){if(fora(e))return;if(!gente.length)lista.innerHTML=`<li class="sub">${RECADO.fechado}</li>`}setTimeout(ler,4000)};
+  let corta=null,tentar=0;
+  // Vídeo de verdade (H.264 pelo WebCodecs). Navegador sem isso, ou vídeo que caiu = continua nas fotos e tenta de novo.
+  const filmar=async quem=>{const c=corta=new AbortController(),ctx=tela2.getContext("2d");let dec=null,buf=new Uint8Array(0),chegou=0;
+    const vigia=setInterval(()=>{if(document.hidden||!vale()||quem!==visto||(chegou&&performance.now()-chegou>6000))c.abort()},1000);
+    try{const r=await fetch(await endereco()+"/video?nome="+encodeURIComponent(quem),{...cab,signal:c.signal});if(!r.ok)throw 0;const l=r.body.getReader();
+      for(;;){const {done,value}=await l.read();if(done)break;const j=new Uint8Array(buf.length+value.length);j.set(buf);j.set(value,buf.length);buf=j;
+        while(buf.length>=9){const v=new DataView(buf.buffer,buf.byteOffset),n=v.getUint32(0);if(n>4e6)throw 0;if(buf.length<9+n)break;const ms=v.getUint32(4),chave=buf[8]===1,d=buf.slice(9,9+n);buf=buf.subarray(9+n);
+          if(!dec){if(!chave)continue;let i=0;while(i<d.length-7&&!(d[i]===0&&d[i+1]===0&&d[i+2]===1&&(d[i+3]&31)===7))i++;
+            dec=new VideoDecoder({output:q=>{if(tela2.width!==q.displayWidth){tela2.width=q.displayWidth;tela2.height=q.displayHeight}ctx.drawImage(q,0,0);q.close();chegou=performance.now();
+              if(tela2.hidden&&quem===visto){tela2.hidden=false;$("img",lona).hidden=true;aviso.textContent=`${quem.replace(/_Bot$/i,"")}, ao vivo. Clique na imagem para ver em tela cheia.`}},error:()=>c.abort()});
+            dec.configure({codec:"avc1."+[d[i+4],d[i+5],d[i+6]].map(x=>x.toString(16).padStart(2,"0")).join(""),optimizeForLatency:true,colorSpace:{primaries:"bt709",transfer:"bt709",matrix:"bt709",fullRange:false}})}
+          if(dec.decodeQueueSize>12&&!chave)continue;dec.decode(new EncodedVideoChunk({type:chave?"key":"delta",timestamp:ms*1000,data:d}))}}}
+    catch{}finally{clearInterval(vigia);c.abort();if(dec&&dec.state!=="closed")dec.close();if(corta===c){corta=null;tela2.hidden=true;$("img",lona).hidden=false;tentar=performance.now()+4000}}};
   const olhar=async quem=>{if(!vale()||quem!==visto)return;let espera=900;
-    if(!document.hidden)try{const r=await fetch(await endereco()+"/tela?nome="+encodeURIComponent(quem),{...cab,signal:AbortSignal.timeout(12000)});if(!vale()||quem!==visto)return;
-      if(r.status===200){const u=URL.createObjectURL(await r.blob()),im=$("img",lona);im.src=u;im.alt="Tela de "+quem;if(endFoto)URL.revokeObjectURL(endFoto);endFoto=u;lona.hidden=false;aviso.textContent=`${quem.replace(/_Bot$/i,"")}, ao vivo. Clique na imagem para ver em tela cheia.`}
+    if(!document.hidden&&tela2.hidden)try{const r=await fetch(await endereco()+"/tela?nome="+encodeURIComponent(quem),{...cab,signal:AbortSignal.timeout(12000)});if(!vale()||quem!==visto)return;
+      if(r.status===200){const u=URL.createObjectURL(await r.blob()),im=$("img",lona);im.src=u;im.alt="Tela de "+quem;if(endFoto)URL.revokeObjectURL(endFoto);endFoto=u;lona.hidden=false;if("VideoDecoder" in window&&!corta&&performance.now()>tentar)filmar(quem);aviso.textContent=`${quem.replace(/_Bot$/i,"")}, ao vivo. Clique na imagem para ver em tela cheia.`}
       else if(r.status===401){fora(new Erro("entrar"));return}
       else{const j=await r.json().catch(()=>({}));aviso.textContent=j.recado||(r.status===429?RECADO.calma:RECADO.fechado);espera=1500}}catch{aviso.textContent="Sem conexão. Tentando de novo.";espera=3000}
     setTimeout(()=>olhar(quem),espera)};
-  lista.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.nome===visto)return;visto=b.dataset.nome;desenhar();lona.hidden=true;aviso.textContent="Abrindo a tela. Leva uns 20 segundos.";olhar(visto)};
+  lista.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.nome===visto)return;visto=b.dataset.nome;corta?.abort();corta=null;tentar=0;tela2.hidden=true;$("img",lona).hidden=false;desenhar();lona.hidden=true;aviso.textContent="Abrindo a tela. Leva uns 20 segundos.";olhar(visto)};
   busca.oninput=desenhar;
   lona.onclick=()=>{if(document.fullscreenElement){document.exitFullscreen();return}lona.requestFullscreen?.().then(()=>screen.orientation?.lock?.("landscape").catch(()=>{})).catch(()=>{})};
   $(".trocar",t).onclick=()=>{turno++;pedir("/sair",{method:"POST",...cab}).catch(()=>{});guarda.por("");porta()};
@@ -166,7 +179,7 @@ async function conta(){const chave=guarda.ler();if(!chave){if(!$("#conta form"))
 
 // --- Quem está aberto, e de quanto em quanto tempo olha de novo ---
 let tela="",voltas=0;
-function abrir(nome_,extra){tela=nome_;if(nome_==="agora"){if(ult)aoVivo();else $("#agora .corpo").innerHTML=girando;buscar()}else if(nome_==="abates")abates();else if(nome_==="abate")abate(extra);else if(nome_==="ranking")ranking();else if(nome_==="conta")conta()}
+function abrir(nome_,extra){tela=nome_;if(nome_==="agora"){if(ult)aoVivo();else $("#agora .corpo").innerHTML=girando;buscar()}else if(nome_==="abates")abates();else if(nome_==="abate")abate(extra);else if(nome_==="ranking")ranking();else if(nome_==="conta"){querer=extra||"";conta()}}
 setInterval(()=>{if(document.hidden)return;voltas++;if(tela==="agora")eventos();if(voltas%(tela==="agora"?8:60)===0)buscar();if(tela==="abates"&&voltas%20===0&&f.pagina===1)abates(1)},1000);
 buscar();
 return{abrir}})();
