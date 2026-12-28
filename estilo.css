@@ -88,3 +88,4 @@ dialog{width:min(1152px,96vw);max-width:none;padding:0;border:0;background:#000}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 /* 24 habilidades: a lista rola ao lado do herói, em vez de esticar a página */
 .golpes{max-height:min(34rem,72vh);overflow-y:auto;overscroll-behavior:auto;padding-right:.75rem;scrollbar-width:thin;scrollbar-color:#ff7a3c transparent}
+@media(min-width:601px) and (max-width:1080px){.diario article{grid-template-columns:140px 1fr}.diario article img{grid-column:2;width:100%;max-width:460px}}
