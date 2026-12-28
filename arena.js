@@ -118,10 +118,33 @@ function heroi(){const {ficha:p,lutas}=eu.personagens[qual],c=NOMES[p.classe],D=
   <section><h3>Runas no disco</h3>${p.runas.length?`<ul class="linhas">${p.runas.map(([id,n,nv,x])=>`<li><span class="com"><img src="icones/i${id}.webp?v=2" alt="" loading="lazy">${esc(n)}${nv?` +${nv}`:""}</span><span>${esc(x)}</span></li>`).join("")}</ul>`:'<p class="sub">Nenhuma runa encaixada.</p>'}</section>
   <section><h3>Caminho até aqui</h3><ul class="linhas"><li><span>História</span><span>${esc(p.missao)} (${p.missao_n[0]} de ${p.missao_n[1]})</span></li><li><span>Torre Infinita</span><span>${p.torre?`andar ${p.torre}`:"não subiu"}</span></li>${D.map((n,i)=>`<li><span>${n}</span><span>${p.estagios[i]?`Estágio ${p.estagios[i]} vencido`:"fechada"}</span></li>`).join("")}<li><span>Codex</span><span>${p.codex[0]} de ${p.codex[1]}</span></li><li><span>Derrotou Ignis</span><span>${p.ignis?"sim":"ainda não"}</span></li><li><span>Montarias</span><span>${esc(p.montarias.join(", "))||"nenhuma"}</span></li><li><span>Mochila</span><span>${p.mochila[0]} de ${p.mochila[1]}</span></li>${p.punicao?`<li><b>Punição por PK</b><span>${p.punicao} monstros</span></li>`:""}</ul></section></div>`}
   <section class="bloco"><h2>Últimas lutas</h2>${lutas.length?`<ul class="quedas">${lutas.map(a=>linha(a)).join("")}</ul>`:'<p class="sub">Nenhuma luta contra jogadores guardada.</p>'}</section>`}
+// --- Só a conta admin: ver a tela de quem está jogando. Só olhar; quem confere a conta é o Portal, a cada pedido ---
+let visto="",turno=0,endFoto="";
+function camarote(chave){const t=$("#conta .corpo"),cab={headers:{Authorization:"Bearer "+chave}},meu=++turno,vale=()=>meu===turno&&tela==="conta"&&!!$("#conta .camarote");visto="";
+  t.innerHTML=`<div class="topo-conta"><div><h1>Ver jogando</h1><p class="intro">Só a conta admin vê esta página. Clique em um jogador ou bot para ver a tela dele agora. Os bots estão em ordem de pontos desde que o servidor ligou.</p></div><button class="trocar">Sair da conta</button></div>
+  <div class="camarote"><section><label>Procurar<input type="search" maxlength="16"></label><ul class="plateia"></ul></section><section class="tv"><button class="lona" aria-label="Ver em tela cheia" hidden><img alt=""></button><p class="recado" role="status">Escolha alguém na lista.</p></section></div>`;
+  const lista=$(".plateia",t),busca=$("input",t),lona=$(".lona",t),aviso=$(".tv .recado",t);let gente=[];
+  const fora=e=>{if(e.codigo!=="entrar")return false;turno++;guarda.por("");porta("A sua entrada venceu. Entre de novo.");return true};
+  const desenhar=()=>{const q=busca.value.trim().toLowerCase(),v=gente.filter(p=>p.nome.toLowerCase().includes(q)).sort((a,b)=>a.bot-b.bot||b.pontos-a.pontos||a.nome.localeCompare(b.nome)),posto=gente.filter(p=>p.bot).sort((a,b)=>b.pontos-a.pontos);
+    const alto=lista.scrollTop;
+    lista.innerHTML=v.map(p=>`<li><button data-nome="${esc(p.nome)}" aria-pressed="${p.nome===visto}">${p.bot?`<em>${posto.indexOf(p)+1}º</em>`:""}${rosto(p.classe)}<span><b>${nome(p.nome)}</b>${p.bot?"":' <span class="selo">jogador</span>'}<small>${nivel(p.nivel,p.resets)}, ${esc(p.onde)}</small>${p.fazendo?`<small>${esc(p.fazendo)}</small>`:""}</span>${p.bot?`<strong>${num(Math.round(p.pontos))}<small>pontos</small></strong>`:""}</button></li>`).join("")||`<li class="sub">${gente.length?"Ninguém com esse nome.":"Ninguém no jogo agora."}</li>`;lista.scrollTop=alto};
+  const ler=async()=>{if(!vale())return;if(!document.hidden)try{gente=(await pedir("/admin",cab)).gente;if(!vale())return;const foco=lista.contains(document.activeElement)&&document.activeElement.dataset.nome;desenhar();if(foco)$$("button",lista).find(b=>b.dataset.nome===foco)?.focus({preventScroll:true})}catch(e){if(fora(e))return;if(!gente.length)lista.innerHTML=`<li class="sub">${RECADO.fechado}</li>`}setTimeout(ler,4000)};
+  const olhar=async quem=>{if(!vale()||quem!==visto)return;let espera=900;
+    if(!document.hidden)try{const r=await fetch(await endereco()+"/tela?nome="+encodeURIComponent(quem),{...cab,signal:AbortSignal.timeout(12000)});if(!vale()||quem!==visto)return;
+      if(r.status===200){const u=URL.createObjectURL(await r.blob()),im=$("img",lona);im.src=u;im.alt="Tela de "+quem;if(endFoto)URL.revokeObjectURL(endFoto);endFoto=u;lona.hidden=false;aviso.textContent=`${quem.replace(/_Bot$/i,"")}, ao vivo. Clique na imagem para ver em tela cheia.`}
+      else if(r.status===401){fora(new Erro("entrar"));return}
+      else{const j=await r.json().catch(()=>({}));aviso.textContent=j.recado||(r.status===429?RECADO.calma:RECADO.fechado);espera=1500}}catch{aviso.textContent="Sem conexão. Tentando de novo.";espera=3000}
+    setTimeout(()=>olhar(quem),espera)};
+  lista.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.nome===visto)return;visto=b.dataset.nome;desenhar();lona.hidden=true;aviso.textContent="Abrindo a tela. Leva uns 20 segundos.";olhar(visto)};
+  busca.oninput=desenhar;
+  lona.onclick=()=>{if(document.fullscreenElement){document.exitFullscreen();return}lona.requestFullscreen?.().then(()=>screen.orientation?.lock?.("landscape").catch(()=>{})).catch(()=>{})};
+  $(".trocar",t).onclick=()=>{turno++;pedir("/sair",{method:"POST",...cab}).catch(()=>{});guarda.por("");porta()};
+  ler()}
 async function conta(){const chave=guarda.ler();if(!chave){if(!$("#conta form"))porta();return}
   if(!eu)$("#conta .corpo").innerHTML=girando;
   try{eu=await pedir("/eu",{headers:{Authorization:"Bearer "+chave}})}catch(e){if(e.codigo==="entrar"){guarda.por("");porta("A sua entrada venceu. Entre de novo.")}else $("#conta .corpo").innerHTML="<h1>Minha conta</h1>"+recado(e);return}
   qual=Math.min(qual,Math.max(0,eu.personagens.length-1));
+  if(eu.conta==="admin"){camarote(chave);return}
   $("#conta .corpo").innerHTML=`<div class="topo-conta"><div><h1>Meus personagens</h1><p class="intro">Conta ${esc(eu.conta)}</p></div><button class="trocar">Sair da conta</button></div>${eu.personagens.length?`<div class="herois" role="group" aria-label="Personagens">${eu.personagens.map(({ficha:p})=>`<button>${rosto(p.classe)}<span><b>${nome(p.nome)}</b><small>${nivel(p.nivel,p.resets)}</small></span></button>`).join("")}</div><div class="detalhe"></div>`:'<p class="recado">Esta conta ainda não tem personagens. Crie o primeiro dentro do jogo.</p>'}`;
   $$("#conta .herois button").forEach((b,i)=>b.onclick=()=>{qual=i;heroi()});
   $("#conta .trocar").onclick=()=>{pedir("/sair",{method:"POST",headers:{Authorization:"Bearer "+chave}}).catch(()=>{});guarda.por("");porta()};
