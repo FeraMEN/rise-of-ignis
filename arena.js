@@ -8,7 +8,7 @@ const CORES=["#9ea3ad","#5cd166","#4d99ff","#b866ff","#ffb833","#ff573d","#ff8f1
 const FOTO={"Cidade":"cidade_alto","Campina dos Slimes":"campina","Ruínas de Obsidiana":"ruinas","Abismo Carmesim":"abismo","Pântano Sombrio":"pantano","Bosque Esmeralda":"bosque","Deserto Dourado":"deserto","Tundra Congelada":"tundra","Pico Celestial":"pico","Porto dos Exilados":"porto","Costa dos Naufrágios":"costa","Selva Ancestral":"selva","Cavernas de Cristal":"cavernas","Terra dos Mortos":"mortos","Praça Mágica":"praca","Torre Infinita":"torre"};
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const num=n=>Number(n||0).toLocaleString("pt-BR"),foto=o=>`img/${FOTO[o]||(/[Ll]abirinto|\dF/.test(o)?"labirinto":"selo")}.jpg?v=7`;
-const rosto=(c,k="")=>NOMES[c]&&c?`<img class="rosto ${k}" src="img/r_${NOMES[c].toLowerCase()}.jpg?v=1" alt="" width="56" height="56" loading="lazy">`:`<img class="rosto ${k}" src="icones/m18.jpg?v=7" alt="" width="56" height="56" loading="lazy">`;
+const rosto=(c,k="")=>NOMES[c]&&c?`<img class="rosto ${k}" src="img/r_${NOMES[c].toLowerCase()}.jpg?v=1" alt="" width="56" height="56" loading="lazy">`:`<img class="rosto ${k}" src="icones/i21.webp?v=1" alt="" width="56" height="56" loading="lazy">`;
 const quando=t=>{const s=Date.now()/1e3-t;return s<60?"agora":s<3600?`há ${s/60|0} min`:s<86400?`há ${s/3600|0} h`:s<604800?`há ${s/86400|0} d`:new Date(t*1e3).toLocaleDateString("pt-BR")};
 const data=t=>new Date(t*1e3).toLocaleString("pt-BR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
 const tempo=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=s%3600/60|0;return h?`${h} h ${String(m).padStart(2,"0")} min`:`${m}:${String(s%60).padStart(2,"0")}`};
@@ -65,7 +65,7 @@ async function abate(id){const t=$("#abate .corpo");t.innerHTML=girando;
   catch(e){t.innerHTML=recado(e)}}
 
 // --- Ao vivo ---
-const EV={praca:["Praça Mágica","praca"],dourado:["Evento Dourado","labirinto"],ignis:["Ignis","ignis"],labirinto:["Senhor do Labirinto","labirinto"]};
+const EV={praca:["Praça Mágica","ev_praca"],dourado:["Evento Dourado","ev_dourado"],ignis:["Ignis","ignis"],labirinto:["Senhor do Labirinto","labirinto"]};
 let ult=null,chegou=0;
 const passou=()=>(performance.now()-chegou)/1e3;
 function frase(e){const falta=e.resta-passou();
