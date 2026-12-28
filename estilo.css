@@ -86,3 +86,5 @@ dialog{width:min(1152px,96vw);max-width:none;padding:0;border:0;background:#000}
 .troca button{flex:1;padding:6px 10px;font-size:16px}.mapa{margin-inline:calc(var(--lado)*-1)}
 .regiao{display:flex;margin-inline:calc(var(--lado)*-1)}.quadros{grid-template-columns:1fr}.filtros label{width:100%}.filtros input,.filtros select{width:100%}.convite{align-items:end;background:linear-gradient(0deg,#170706f2 45%,#17070626),url(img/navio.jpg) 60% 50%/cover}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* 24 habilidades: a lista rola ao lado do herói, em vez de esticar a página */
+.golpes{max-height:min(34rem,72vh);overflow-y:auto;overscroll-behavior:auto;padding-right:.75rem;scrollbar-width:thin;scrollbar-color:#ff7a3c transparent}
