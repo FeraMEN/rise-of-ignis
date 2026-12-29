@@ -11,7 +11,7 @@ const num=n=>Number(n||0).toLocaleString("pt-BR"),foto=o=>`img/${FOTO[o]||(/[Ll]
 const rosto=(c,k="")=>NOMES[c]&&c?`<img class="rosto ${k}" src="img/r_${NOMES[c].toLowerCase()}.jpg?v=3" alt="" width="56" height="56" loading="lazy">`:`<img class="rosto ${k}" src="icones/i21.webp?v=2" alt="" width="56" height="56" loading="lazy">`;
 const quando=t=>{const s=Date.now()/1e3-t;return s<60?"agora":s<3600?`há ${s/60|0} min`:s<86400?`há ${s/3600|0} h`:s<604800?`há ${s/86400|0} d`:new Date(t*1e3).toLocaleDateString("pt-BR")};
 const data=t=>new Date(t*1e3).toLocaleString("pt-BR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
-const tempo=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=s%3600/60|0;return h?`${h} h ${String(m).padStart(2,"0")} min`:`${m}:${String(s%60).padStart(2,"0")}`};
+const tempo=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=s%3600/60|0;return h>47?`${Math.floor(h/24)} dias e ${h%24} h`:h?`${h} h ${String(m).padStart(2,"0")} min`:`${m}:${String(s%60).padStart(2,"0")}`};
 const nome=n=>esc(n.replace(/_Bot$/i,"")),bot=b=>b?' <span class="selo">bot</span>':"";
 const nivel=(nv,r)=>`Nível ${nv}${r?`, R${r}`:""}`,miudo=(nv,r)=>nivel(nv,r).replace("N","n");
 
