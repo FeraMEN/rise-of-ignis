@@ -92,3 +92,4 @@
 .camarote{grid-template-columns:1fr;gap:20px}.tv{order:-1}.plateia{max-height:none}.heroi{grid-template-columns:1fr}.heroi>img{aspect-ratio:1;object-position:50% 12%}.confronto th{padding-inline:6px;font-size:14px}.vivo .quedas a{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.gira{animation:none;background-size:100% 100%}}
 .vestindo{margin-top:18px}.vestindo h3{margin:0}.vestindo .sub{margin:2px 0 10px}
+.selo.ouro{background:#d9a93f;color:#17120a}.plateia .mestre{box-shadow:inset 4px 0 0 #d9a93f}.plateia button[aria-pressed=true] .selo.ouro{color:#17120a}
